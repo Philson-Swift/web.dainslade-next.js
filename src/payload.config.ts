@@ -1,5 +1,5 @@
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
-import { r2Storage } from '@payloadcms/storage-r2'
+import { s3Storage } from '@payloadcms/storage-s3'
 import sharp from 'sharp'
 import path from 'path'
 import { buildConfig, PayloadRequest } from 'payload'
@@ -18,6 +18,19 @@ import { getServerSideURL } from './utilities/getURL'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+const getRequiredEnv = (name: string): string => {
+  const value = process.env[name]
+  if (!value) {
+    throw new Error(`${name} environment variable is required`)
+  }
+  return value
+}
+
+const r2Bucket = getRequiredEnv('R2_BUCKET')
+const r2AccessKeyId = getRequiredEnv('R2_ACCESS_KEY_ID')
+const r2SecretAccessKey = getRequiredEnv('R2_SECRET_ACCESS_KEY')
+const r2Endpoint = getRequiredEnv('R2_ENDPOINT')
 
 export default buildConfig({
   admin: {
@@ -65,18 +78,20 @@ export default buildConfig({
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer],
   plugins: [
-    r2Storage({
+    ...plugins,
+    s3Storage({
       collections: {
         media: true,
       },
-      bucket: process.env.R2_BUCKET,
+      bucket: r2Bucket,
       config: {
         credentials: {
-          accessKeyId: process.env.R2_ACCESS_KEY_ID,
-          secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
+          accessKeyId: r2AccessKeyId,
+          secretAccessKey: r2SecretAccessKey,
         },
         region: 'auto',
-        endpoint: process.env.R2_ENDPOINT,
+        endpoint: r2Endpoint,
+        forcePathStyle: true,
       },
     }),
   ],
