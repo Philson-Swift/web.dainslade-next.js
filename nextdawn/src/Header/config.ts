@@ -16,6 +16,27 @@ export const Header: GlobalConfig = {
         link({
           appearances: false,
         }),
+        {
+          name: 'hasDropdown',
+          type: 'checkbox',
+          label: 'Show dropdown',
+          defaultValue: false,
+        },
+        {
+          name: 'dropdownItems',
+          type: 'array',
+          label: 'Dropdown links',
+          maxRows: 10,
+          admin: {
+            condition: (_, siblingData) => Boolean(siblingData?.hasDropdown),
+            initCollapsed: true,
+          },
+          fields: [
+            link({
+              appearances: false,
+            }),
+          ],
+        },
       ],
       maxRows: 6,
       admin: {
