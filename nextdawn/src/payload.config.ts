@@ -1,10 +1,11 @@
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
-import { s3Storage } from '@payloadcms/storage-s3'
 import sharp from 'sharp'
 import path from 'path'
 import { buildConfig, PayloadRequest } from 'payload'
 import { fileURLToPath } from 'url'
 
+import { r2Storage } from '@payloadcms/storage-r2'
+import { s3Storage } from '@payloadcms/storage-s3'
 import { Categories } from './collections/Categories'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
@@ -32,7 +33,9 @@ const r2AccessKeyId = getRequiredEnv('R2_ACCESS_KEY_ID')
 const r2SecretAccessKey = getRequiredEnv('R2_SECRET_ACCESS_KEY')
 const r2Endpoint = getRequiredEnv('R2_ENDPOINT')
 
+
 export default buildConfig({
+  
   admin: {
     components: {
       // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
