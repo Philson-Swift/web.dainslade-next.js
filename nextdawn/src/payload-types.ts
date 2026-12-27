@@ -206,6 +206,7 @@ export interface Page {
     | ContentBlock
     | MediaBlock
     | GalleryBlock
+    | ImageLinkGalleryBlock
     | RowBlock
     | ImageTextSlideshowBlock
     | ArchiveBlock
@@ -301,6 +302,10 @@ export interface Media {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Add multiple tags to this media item. Gallery filters match these tag values.
+   */
+  tags?: string[] | null;
   _objectKey?: string | null;
   folder?: (string | null) | FolderInterface;
   updatedAt: string;
@@ -564,19 +569,142 @@ export interface MediaBlock {
  */
 export interface GalleryBlock {
   title?: string | null;
-  columns: '1' | '2' | '3' | '4' | '5';
+  columns: '1' | '2' | '3' | '4' | '5' | '6';
   /**
    * Number of images to show on each gallery page.
    */
   limit: number;
-  images: {
-    media: string | Media;
-    caption?: string | null;
-    id?: string | null;
-  }[];
+  /**
+   * Upload or select multiple images. They appear after Individual images; drag to reorder this group. Set captions in each Media item.
+   */
+  bulkImages?: (string | Media)[] | null;
+  /**
+   * Add individual images here when you want to set a gallery-specific caption.
+   */
+  images?:
+    | {
+        media: string | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Configure optional visitor filters. Images must match every active checkbox and selected dropdown value.
+   */
+  filters?:
+    | {
+        /**
+         * Text displayed beside the checkbox or above the dropdown.
+         */
+        label: string;
+        filterType: 'checkbox' | 'dropdown';
+        /**
+         * Images must have this tag when the checkbox is checked.
+         */
+        tag?: string | null;
+        options?:
+          | {
+              label: string;
+              tag: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'gallery';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageLinkGalleryBlock".
+ */
+export interface ImageLinkGalleryBlock {
+  title?: string | null;
+  columns: '1' | '2' | '3' | '4' | '5' | '6';
+  /**
+   * Number of images to show on each gallery page.
+   */
+  limit: number;
+  /**
+   * Upload or select multiple images. They appear after Individual images; drag to reorder this group. Set captions in each Media item.
+   */
+  bulkImages?: (string | Media)[] | null;
+  /**
+   * Add individual images with their captions and destinations.
+   */
+  images?:
+    | {
+        media: string | Media;
+        caption?: string | null;
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null);
+          url?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Add one destination for each bulk-selected image. Match the image here to the same image in Bulk images. Images without a mapping will not be clickable.
+   */
+  bulkImageLinks?:
+    | {
+        media: string | Media;
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null);
+          url?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Configure optional visitor filters. Images must match every active checkbox and selected dropdown value.
+   */
+  filters?:
+    | {
+        /**
+         * Text displayed beside the checkbox or above the dropdown.
+         */
+        label: string;
+        filterType: 'checkbox' | 'dropdown';
+        /**
+         * Images must have this tag when the checkbox is checked.
+         */
+        tag?: string | null;
+        options?:
+          | {
+              label: string;
+              tag: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageLinkGallery';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -591,7 +719,17 @@ export interface RowBlock {
    * Add or remove columns. Each column shares the available row width equally.
    */
   columns: {
-    blocks?: (ContentBlock | MediaBlock | GalleryBlock | CallToActionBlock | ArchiveBlock | FormBlock)[] | null;
+    blocks?:
+      | (
+          | ContentBlock
+          | MediaBlock
+          | GalleryBlock
+          | ImageLinkGalleryBlock
+          | CallToActionBlock
+          | ArchiveBlock
+          | FormBlock
+        )[]
+      | null;
     id?: string | null;
   }[];
   id?: string | null;
@@ -834,11 +972,17 @@ export interface ImageTextSlideshowBlock {
    */
   titleUrl: string;
   openInNewTab?: boolean | null;
-  sideMargin: 'none' | 'small' | 'medium' | 'large';
-  images: {
-    media: string | Media;
-    id?: string | null;
-  }[];
+  sideMargin: 'none' | 'small' | 'medium' | 'large' | 'xlarge' | 'x2large' | 'x3large';
+  /**
+   * Upload or select multiple images. They appear after Slideshow images; drag to reorder this group. Set captions in each Media item.
+   */
+  bulkImages?: (string | Media)[] | null;
+  images?:
+    | {
+        media: string | Media;
+        id?: string | null;
+      }[]
+    | null;
   content: {
     root: {
       type: string;
@@ -1165,6 +1309,7 @@ export interface PagesSelect<T extends boolean = true> {
         content?: T | ContentBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
         gallery?: T | GalleryBlockSelect<T>;
+        imageLinkGallery?: T | ImageLinkGalleryBlockSelect<T>;
         row?: T | RowBlockSelect<T>;
         imageTextSlideshow?: T | ImageTextSlideshowBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
@@ -1251,11 +1396,83 @@ export interface GalleryBlockSelect<T extends boolean = true> {
   title?: T;
   columns?: T;
   limit?: T;
+  bulkImages?: T;
   images?:
     | T
     | {
         media?: T;
         caption?: T;
+        id?: T;
+      };
+  filters?:
+    | T
+    | {
+        label?: T;
+        filterType?: T;
+        tag?: T;
+        options?:
+          | T
+          | {
+              label?: T;
+              tag?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageLinkGalleryBlock_select".
+ */
+export interface ImageLinkGalleryBlockSelect<T extends boolean = true> {
+  title?: T;
+  columns?: T;
+  limit?: T;
+  bulkImages?: T;
+  images?:
+    | T
+    | {
+        media?: T;
+        caption?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+            };
+        id?: T;
+      };
+  bulkImageLinks?:
+    | T
+    | {
+        media?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+            };
+        id?: T;
+      };
+  filters?:
+    | T
+    | {
+        label?: T;
+        filterType?: T;
+        tag?: T;
+        options?:
+          | T
+          | {
+              label?: T;
+              tag?: T;
+              id?: T;
+            };
         id?: T;
       };
   id?: T;
@@ -1276,6 +1493,7 @@ export interface RowBlockSelect<T extends boolean = true> {
               content?: T | ContentBlockSelect<T>;
               mediaBlock?: T | MediaBlockSelect<T>;
               gallery?: T | GalleryBlockSelect<T>;
+              imageLinkGallery?: T | ImageLinkGalleryBlockSelect<T>;
               cta?: T | CallToActionBlockSelect<T>;
               archive?: T | ArchiveBlockSelect<T>;
               formBlock?: T | FormBlockSelect<T>;
@@ -1319,6 +1537,7 @@ export interface ImageTextSlideshowBlockSelect<T extends boolean = true> {
   titleUrl?: T;
   openInNewTab?: T;
   sideMargin?: T;
+  bulkImages?: T;
   images?:
     | T
     | {
@@ -1367,6 +1586,7 @@ export interface PostsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
+  tags?: T;
   _objectKey?: T;
   folder?: T;
   updatedAt?: T;

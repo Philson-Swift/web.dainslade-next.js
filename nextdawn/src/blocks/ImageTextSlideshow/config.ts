@@ -41,14 +41,32 @@ export const ImageTextSlideshow: Block = {
         { label: 'Small', value: 'small' },
         { label: 'Medium', value: 'medium' },
         { label: 'Large', value: 'large' },
+        { label: 'xLarge', value: 'xlarge' },
+        { label: 'x2Large', value: 'x2large' },
+        { label: 'x3Large', value: 'x3large' },
       ],
+    },
+    {
+      name: 'bulkImages',
+      type: 'upload',
+      relationTo: 'media',
+      hasMany: true,
+      filterOptions: {
+        mimeType: {
+          contains: 'image',
+        },
+      },
+      admin: {
+        allowCreate: true,
+        isSortable: true,
+        description:
+          'Upload or select multiple images. They appear after Slideshow images; drag to reorder this group. Set captions in each Media item.',
+      },
     },
     {
       name: 'images',
       type: 'array',
       label: 'Slideshow images',
-      required: true,
-      minRows: 1,
       fields: [
         {
           name: 'media',

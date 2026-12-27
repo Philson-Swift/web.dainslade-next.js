@@ -5,6 +5,7 @@ import { CallToAction } from '../CallToAction/config'
 import { Content } from '../Content/config'
 import { FormBlock } from '../Form/config'
 import { Gallery } from '../GalleryBlock/config'
+import { ImageLinkGallery } from '../ImageLinkGallery/config'
 import { MediaBlock } from '../MediaBlock/config'
 
 export const Row: Block = {
@@ -46,7 +47,7 @@ export const Row: Block = {
           name: 'blocks',
           type: 'blocks',
           label: 'Column content',
-          blocks: [Content, MediaBlock, Gallery, CallToAction, Archive, FormBlock],
+          blocks: [Content, MediaBlock, Gallery, ImageLinkGallery, CallToAction, Archive, FormBlock],
         },
       ],
     },

@@ -10,6 +10,7 @@ import { MediaBlock } from '@/blocks/MediaBlock/Component'
 import { GalleryBlock } from '@/blocks/GalleryBlock/Component'
 import { RowBlock } from '@/blocks/RowBlock/Component'
 import { ImageTextSlideshowBlock } from '@/blocks/ImageTextSlideshow/Component'
+import { ImageLinkGalleryBlock } from '@/blocks/ImageLinkGallery/Component'
 
 const blockComponents = {
   archive: ArchiveBlock,
@@ -18,6 +19,7 @@ const blockComponents = {
   formBlock: FormBlock,
   mediaBlock: MediaBlock,
   gallery: GalleryBlock,
+  imageLinkGallery: ImageLinkGalleryBlock,
   row: RowBlock,
   imageTextSlideshow: ImageTextSlideshowBlock,
 }

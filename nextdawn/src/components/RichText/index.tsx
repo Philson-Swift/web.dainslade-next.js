@@ -19,12 +19,14 @@ import type {
   MediaBlock as MediaBlockProps,
   GalleryBlock as GalleryBlockProps,
   ImageTextSlideshowBlock as ImageTextSlideshowBlockProps,
+  ImageLinkGalleryBlock as ImageLinkGalleryBlockProps,
 } from '@/payload-types'
 import { BannerBlock } from '@/blocks/Banner/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { cn } from '@/utilities/ui'
 import { GalleryBlock } from '@/blocks/GalleryBlock/Component'
 import { ImageTextSlideshowBlock } from '@/blocks/ImageTextSlideshow/Component'
+import { ImageLinkGalleryBlock } from '@/blocks/ImageLinkGallery/Component'
 
 type NodeTypes =
   | DefaultNodeTypes
@@ -35,6 +37,7 @@ type NodeTypes =
       | CodeBlockProps
       | GalleryBlockProps
       | ImageTextSlideshowBlockProps
+      | ImageLinkGalleryBlockProps
     >
 
 const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
@@ -64,6 +67,9 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     code: ({ node }) => <CodeBlock className="col-start-2" {...node.fields} />,
     cta: ({ node }) => <CallToActionBlock {...node.fields} />,
     gallery: ({ node }) => <GalleryBlock className="col-start-1 col-span-3" {...node.fields} />,
+    imageLinkGallery: ({ node }) => (
+      <ImageLinkGalleryBlock className="col-start-1 col-span-3" {...node.fields} />
+    ),
     imageTextSlideshow: ({ node }) => <ImageTextSlideshowBlock {...node.fields} />,
   },
 })

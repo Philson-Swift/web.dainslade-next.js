@@ -7,6 +7,7 @@ import React, { useEffect, useState } from 'react'
 import type { Media as MediaType } from '@/payload-types'
 import { cn } from '@/utilities/ui'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { getRichTextPlainText } from '@/utilities/getRichTextPlainText'
 
 type Props = {
   images: MediaType[]
@@ -34,6 +35,7 @@ export const ImageSlideshow: React.FC<Props> = ({ images, titleUrl, openInNewTab
   if (slides.length === 0) return null
 
   const currentIndex = activeIndex % slides.length
+  const caption = getRichTextPlainText(slides[currentIndex].caption)
 
   return (
     <div
@@ -104,6 +106,11 @@ export const ImageSlideshow: React.FC<Props> = ({ images, titleUrl, openInNewTab
             />
           ))}
         </nav>
+      )}
+      {caption && (
+        <div className="mt-3 text-sm text-muted-foreground">
+          {caption}
+        </div>
       )}
     </div>
   )

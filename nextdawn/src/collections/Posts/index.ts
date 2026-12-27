@@ -16,6 +16,7 @@ import { Code } from '../../blocks/Code/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { Gallery } from '../../blocks/GalleryBlock/config'
 import { ImageTextSlideshow } from '../../blocks/ImageTextSlideshow/config'
+import { ImageLinkGallery } from '../../blocks/ImageLinkGallery/config'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { populateAuthors } from './hooks/populateAuthors'
 import { revalidateDelete, revalidatePost } from './hooks/revalidatePost'
@@ -92,7 +93,7 @@ export const Posts: CollectionConfig<'posts'> = {
                     ...rootFeatures,
                     HeadingFeature({ enabledHeadingSizes: ['h1', 'h2', 'h3', 'h4'] }),
                     BlocksFeature({
-                      blocks: [Banner, Code, MediaBlock, Gallery, ImageTextSlideshow],
+                      blocks: [Banner, Code, MediaBlock, Gallery, ImageLinkGallery, ImageTextSlideshow],
                     }),
                     FixedToolbarFeature(),
                     InlineToolbarFeature(),

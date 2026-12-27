@@ -55,6 +55,10 @@ describe('HeaderNav dropdowns', () => {
     expect(screen.getByRole('link', { name: 'Consulting' }).getAttribute('href')).toBe(
       '/services/consulting',
     )
+    const submenu = screen.getByRole('list', { name: 'Services submenu' })
+    expect(submenu.className).toContain('w-max')
+    expect(submenu.parentElement?.parentElement?.className).toContain('w-max')
+    expect(screen.getByRole('link', { name: 'Consulting' }).className).not.toContain('w-full')
   })
 
   it('closes after a submenu link is clicked and on Escape', () => {
@@ -62,8 +66,11 @@ describe('HeaderNav dropdowns', () => {
     const trigger = screen.getByRole('button', { name: 'Services' })
 
     fireEvent.click(trigger)
+    const submenu = screen.getByRole('list', { name: 'Services submenu' })
+    const transitionContainer = submenu.parentElement?.parentElement
     fireEvent.click(screen.getByRole('link', { name: 'Consulting' }))
     expect(screen.queryByRole('link', { name: 'Consulting' })).toBeNull()
+    expect(transitionContainer?.className).toContain('grid-rows-[0fr]')
 
     fireEvent.click(trigger)
     fireEvent.keyDown(document, { key: 'Escape' })

@@ -10,6 +10,7 @@ import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { Gallery } from '../../blocks/GalleryBlock/config'
 import { Row } from '../../blocks/RowBlock/config'
 import { ImageTextSlideshow } from '../../blocks/ImageTextSlideshow/config'
+import { ImageLinkGallery } from '../../blocks/ImageLinkGallery/config'
 import { hero } from '@/heros/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
@@ -80,6 +81,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 Content,
                 MediaBlock,
                 Gallery,
+                ImageLinkGallery,
                 Row,
                 ImageTextSlideshow,
                 Archive,

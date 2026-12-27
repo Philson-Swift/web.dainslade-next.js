@@ -37,6 +37,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
         </Link>
         <HeaderNav data={data} />
       </div>
+      <hr className='my-2 border-2 '></hr>
     </header>
   )
 }

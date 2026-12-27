@@ -10,6 +10,9 @@ const sideMarginClasses = {
   small: 'mx-4',
   medium: 'mx-4 md:mx-8',
   large: 'mx-6 md:mx-16',
+  xlarge: 'mx-8 md:mx-18',
+  x2large: 'mx-10 md:mx-20',
+  x3large: 'mx-12 md:mx-22',
 }
 
 export const ImageTextSlideshowBlock: React.FC<ImageTextSlideshowProps> = ({
@@ -18,10 +21,13 @@ export const ImageTextSlideshowBlock: React.FC<ImageTextSlideshowProps> = ({
   openInNewTab,
   sideMargin,
   images,
+  bulkImages,
   content,
 }) => {
-  const slideshowImages = (images || [])
-    .map((image) => image.media)
+  const slideshowImages = [
+    ...(images || []).map((image) => image.media),
+    ...(bulkImages || []),
+  ]
     .filter((image): image is Exclude<typeof image, string | null> => typeof image === 'object')
 
   if (!title || !titleUrl || !content) return null
@@ -40,7 +46,7 @@ export const ImageTextSlideshowBlock: React.FC<ImageTextSlideshowProps> = ({
       </h2>
       <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <ImageSlideshow images={slideshowImages} titleUrl={titleUrl} openInNewTab={openInNewTab} />
-        <div className="min-w-0 md:sticky md:top-24 md:self-start">
+        <div className="min-w-0 md:top-24 md:self-start">
           <RichText data={content} enableGutter={false} className="mx-0 max-w-none" />
         </div>
       </div>

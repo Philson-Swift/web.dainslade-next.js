@@ -11,7 +11,11 @@ export const GalleryBlock: React.FC<Props> = (props) => {
       title={props.title}
       columns={props.columns}
       limit={props.limit}
-      images={props.images}
+      filters={props.filters}
+      images={[
+        ...(props.images || []),
+        ...(props.bulkImages || []).map((media) => ({ media })),
+      ]}
       className={props.className || 'container'}
     />
   )

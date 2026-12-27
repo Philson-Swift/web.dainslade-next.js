@@ -38,6 +38,15 @@ export const Media: CollectionConfig = {
         },
       }),
     },
+    {
+      name: 'tags',
+      type: 'text',
+      hasMany: true,
+      maxRows: 30,
+      admin: {
+        description: 'Add multiple tags to this media item. Gallery filters match these tag values.',
+      },
+    },
   ],
   upload: {
     // Upload to the public/media directory in Next.js making them publicly accessible even outside of Payload

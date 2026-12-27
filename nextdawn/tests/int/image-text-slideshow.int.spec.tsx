@@ -2,6 +2,7 @@ import React from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { ImageTextSlideshowBlock } from '@/blocks/ImageTextSlideshow/Component'
 import { ImageSlideshow } from '@/blocks/ImageTextSlideshow/ImageSlideshow'
 
 vi.mock('next/image', () => ({
@@ -25,6 +26,10 @@ vi.mock('next/link', () => ({
       {children}
     </a>
   ),
+}))
+
+vi.mock('@/components/RichText', () => ({
+  default: () => <div>Slideshow text</div>,
 }))
 
 const images = [
@@ -92,5 +97,33 @@ describe('ImageSlideshow', () => {
       vi.advanceTimersByTime(5000)
     })
     expect(screen.getByRole('img', { name: 'Second slide' })).toBeTruthy()
+  })
+
+  it('appends bulk-selected media after individual slideshow images', () => {
+    render(
+      <ImageTextSlideshowBlock
+        blockType="imageTextSlideshow"
+        title="Gallery"
+        titleUrl="/gallery"
+        sideMargin="medium"
+        images={[{ media: images[0] }]}
+        bulkImages={[images[1]]}
+        content={{
+          root: {
+            type: 'root',
+            children: [],
+            direction: null,
+            format: '',
+            indent: 0,
+            version: 1,
+          },
+        }}
+      />,
+    )
+
+    const slideshowImages = screen.getAllByRole('img')
+    expect(slideshowImages).toHaveLength(2)
+    expect(slideshowImages[0].getAttribute('alt')).toBe('First slide')
+    expect(slideshowImages[1].getAttribute('alt')).toBe('Second slide')
   })
 })
