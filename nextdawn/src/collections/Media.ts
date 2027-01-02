@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url'
 
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
+import { isBulkMediaUpdateRequest, mergeMediaTags, normalizeMediaTagFilter } from './mediaTags'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -17,6 +18,37 @@ const dirname = path.dirname(filename)
 export const Media: CollectionConfig = {
   slug: 'media',
   folders: true,
+  admin: {
+    components: {
+      beforeList: ['@/components/MediaFilterGroupsAnd'],
+    },
+  },
+  hooks: {
+    beforeOperation: [
+      ({ args, operation }) => {
+        if ((operation !== 'read' && operation !== 'count') || !('where' in args) || !args.where) {
+          return
+        }
+
+        return {
+          ...args,
+          where: normalizeMediaTagFilter(args.where),
+        }
+      },
+    ],
+    beforeChange: [
+      ({ data, operation, originalDoc, req }) => {
+        if (operation !== 'update' || !isBulkMediaUpdateRequest(req) || !Array.isArray(data.tags)) {
+          return data
+        }
+
+        return {
+          ...data,
+          tags: mergeMediaTags(originalDoc?.tags, data.tags),
+        }
+      },
+    ],
+  },
   access: {
     create: authenticated,
     delete: authenticated,
@@ -44,7 +76,7 @@ export const Media: CollectionConfig = {
       hasMany: true,
       maxRows: 30,
       admin: {
-        description: 'Add multiple tags to this media item. Gallery filters match these tag values.',
+        description: 'Add tags to this media item for Media and gallery filters.',
       },
     },
   ],

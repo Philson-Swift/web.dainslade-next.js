@@ -1,7 +1,7 @@
 import type { Field } from 'payload'
 
 import { link } from '@/fields/link'
-
+//
 export const galleryCommonFields: Field[] = [
   {
     name: 'columns',

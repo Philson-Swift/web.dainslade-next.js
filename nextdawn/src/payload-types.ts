@@ -207,7 +207,9 @@ export interface Page {
     | MediaBlock
     | GalleryBlock
     | ImageLinkGalleryBlock
+    | HtmlEmbedBlock
     | RowBlock
+    | ColumnLayoutBlock
     | ImageTextSlideshowBlock
     | ArchiveBlock
     | FormBlock
@@ -238,7 +240,7 @@ export interface Post {
   id: string;
   title: string;
   heroImage?: (string | null) | Media;
-  content: {
+  content?: {
     root: {
       type: string;
       children: {
@@ -252,7 +254,7 @@ export interface Post {
       version: number;
     };
     [k: string]: unknown;
-  };
+  } | null;
   relatedPosts?: (string | Post)[] | null;
   categories?: (string | Category)[] | null;
   meta?: {
@@ -303,7 +305,7 @@ export interface Media {
     [k: string]: unknown;
   } | null;
   /**
-   * Add multiple tags to this media item. Gallery filters match these tag values.
+   * Add tags to this media item for Media and gallery filters.
    */
   tags?: string[] | null;
   _objectKey?: string | null;
@@ -511,6 +513,7 @@ export interface ContentBlock {
   columns?:
     | {
         size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
+        contentType?: ('text' | 'image') | null;
         richText?: {
           root: {
             type: string;
@@ -526,6 +529,7 @@ export interface ContentBlock {
           };
           [k: string]: unknown;
         } | null;
+        image?: (string | null) | Media;
         enableLink?: boolean | null;
         link?: {
           type?: ('reference' | 'custom') | null;
@@ -708,6 +712,21 @@ export interface ImageLinkGalleryBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HtmlEmbedBlock".
+ */
+export interface HtmlEmbedBlock {
+  title: string;
+  /**
+   * Rendered in an isolated frame. Scripts are allowed, but the embed cannot access the parent page. Forms and popups are blocked.
+   */
+  html: string;
+  height: number;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'htmlEmbed';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "RowBlock".
  */
 export interface RowBlock {
@@ -716,7 +735,7 @@ export interface RowBlock {
    */
   sideMargin: 'none' | 'small' | 'medium' | 'large';
   /**
-   * Add or remove columns. Each column shares the available row width equally.
+   * Add one column for each item you want side by side. Items in the same column stack vertically; columns stack on small screens.
    */
   columns: {
     blocks?:
@@ -725,6 +744,8 @@ export interface RowBlock {
           | MediaBlock
           | GalleryBlock
           | ImageLinkGalleryBlock
+          | ImageTextSlideshowBlock
+          | HtmlEmbedBlock
           | CallToActionBlock
           | ArchiveBlock
           | FormBlock
@@ -735,6 +756,51 @@ export interface RowBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'row';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageTextSlideshowBlock".
+ */
+export interface ImageTextSlideshowBlock {
+  title: string;
+  /**
+   * Clicking the title or slideshow images in link mode will open this URL.
+   */
+  titleUrl: string;
+  imageClickAction: 'link' | 'lightbox';
+  openInNewTab?: boolean | null;
+  sideMargin: 'none' | 'small' | 'medium' | 'large' | 'xlarge' | 'x2large' | 'x3large';
+  orientation?: ('slideshowLeft' | 'textLeft') | null;
+  titlePosition?: ('slideshow' | 'text') | null;
+  titleAlignment?: ('left' | 'right') | null;
+  /**
+   * Upload or select multiple images. They appear after Slideshow images; drag to reorder this group. Set captions in each Media item.
+   */
+  bulkImages?: (string | Media)[] | null;
+  images?:
+    | {
+        media: string | Media;
+        id?: string | null;
+      }[]
+    | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageTextSlideshow';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -963,44 +1029,98 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ImageTextSlideshowBlock".
+ * via the `definition` "ColumnLayoutBlock".
  */
-export interface ImageTextSlideshowBlock {
-  title: string;
+export interface ColumnLayoutBlock {
   /**
-   * Clicking the title will open this URL.
+   * Choose how many column-content slots to display.
    */
-  titleUrl: string;
-  openInNewTab?: boolean | null;
-  sideMargin: 'none' | 'small' | 'medium' | 'large' | 'xlarge' | 'x2large' | 'x3large';
+  columnsCount: '1' | '2' | '3' | '4' | '5' | '6';
   /**
-   * Upload or select multiple images. They appear after Slideshow images; drag to reorder this group. Set captions in each Media item.
+   * Sets the left and right outer margin for the layout.
    */
-  bulkImages?: (string | Media)[] | null;
-  images?:
-    | {
-        media: string | Media;
-        id?: string | null;
-      }[]
+  sideMargin: 'none' | 'small' | 'medium' | 'large';
+  column1Blocks?:
+    | (
+        | ContentBlock
+        | MediaBlock
+        | GalleryBlock
+        | ImageLinkGalleryBlock
+        | ImageTextSlideshowBlock
+        | HtmlEmbedBlock
+        | CallToActionBlock
+        | ArchiveBlock
+        | FormBlock
+      )[]
     | null;
-  content: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
+  column2Blocks?:
+    | (
+        | ContentBlock
+        | MediaBlock
+        | GalleryBlock
+        | ImageLinkGalleryBlock
+        | ImageTextSlideshowBlock
+        | HtmlEmbedBlock
+        | CallToActionBlock
+        | ArchiveBlock
+        | FormBlock
+      )[]
+    | null;
+  column3Blocks?:
+    | (
+        | ContentBlock
+        | MediaBlock
+        | GalleryBlock
+        | ImageLinkGalleryBlock
+        | ImageTextSlideshowBlock
+        | HtmlEmbedBlock
+        | CallToActionBlock
+        | ArchiveBlock
+        | FormBlock
+      )[]
+    | null;
+  column4Blocks?:
+    | (
+        | ContentBlock
+        | MediaBlock
+        | GalleryBlock
+        | ImageLinkGalleryBlock
+        | ImageTextSlideshowBlock
+        | HtmlEmbedBlock
+        | CallToActionBlock
+        | ArchiveBlock
+        | FormBlock
+      )[]
+    | null;
+  column5Blocks?:
+    | (
+        | ContentBlock
+        | MediaBlock
+        | GalleryBlock
+        | ImageLinkGalleryBlock
+        | ImageTextSlideshowBlock
+        | HtmlEmbedBlock
+        | CallToActionBlock
+        | ArchiveBlock
+        | FormBlock
+      )[]
+    | null;
+  column6Blocks?:
+    | (
+        | ContentBlock
+        | MediaBlock
+        | GalleryBlock
+        | ImageLinkGalleryBlock
+        | ImageTextSlideshowBlock
+        | HtmlEmbedBlock
+        | CallToActionBlock
+        | ArchiveBlock
+        | FormBlock
+      )[]
+    | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'imageTextSlideshow';
+  blockType: 'columnLayout';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1310,7 +1430,9 @@ export interface PagesSelect<T extends boolean = true> {
         mediaBlock?: T | MediaBlockSelect<T>;
         gallery?: T | GalleryBlockSelect<T>;
         imageLinkGallery?: T | ImageLinkGalleryBlockSelect<T>;
+        htmlEmbed?: T | HtmlEmbedBlockSelect<T>;
         row?: T | RowBlockSelect<T>;
+        columnLayout?: T | ColumnLayoutBlockSelect<T>;
         imageTextSlideshow?: T | ImageTextSlideshowBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
@@ -1362,7 +1484,9 @@ export interface ContentBlockSelect<T extends boolean = true> {
     | T
     | {
         size?: T;
+        contentType?: T;
         richText?: T;
+        image?: T;
         enableLink?: T;
         link?:
           | T
@@ -1480,6 +1604,17 @@ export interface ImageLinkGalleryBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HtmlEmbedBlock_select".
+ */
+export interface HtmlEmbedBlockSelect<T extends boolean = true> {
+  title?: T;
+  html?: T;
+  height?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "RowBlock_select".
  */
 export interface RowBlockSelect<T extends boolean = true> {
@@ -1494,12 +1629,38 @@ export interface RowBlockSelect<T extends boolean = true> {
               mediaBlock?: T | MediaBlockSelect<T>;
               gallery?: T | GalleryBlockSelect<T>;
               imageLinkGallery?: T | ImageLinkGalleryBlockSelect<T>;
+              imageTextSlideshow?: T | ImageTextSlideshowBlockSelect<T>;
+              htmlEmbed?: T | HtmlEmbedBlockSelect<T>;
               cta?: T | CallToActionBlockSelect<T>;
               archive?: T | ArchiveBlockSelect<T>;
               formBlock?: T | FormBlockSelect<T>;
             };
         id?: T;
       };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageTextSlideshowBlock_select".
+ */
+export interface ImageTextSlideshowBlockSelect<T extends boolean = true> {
+  title?: T;
+  titleUrl?: T;
+  imageClickAction?: T;
+  openInNewTab?: T;
+  sideMargin?: T;
+  orientation?: T;
+  titlePosition?: T;
+  titleAlignment?: T;
+  bulkImages?: T;
+  images?:
+    | T
+    | {
+        media?: T;
+        id?: T;
+      };
+  content?: T;
   id?: T;
   blockName?: T;
 }
@@ -1530,21 +1691,89 @@ export interface FormBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ImageTextSlideshowBlock_select".
+ * via the `definition` "ColumnLayoutBlock_select".
  */
-export interface ImageTextSlideshowBlockSelect<T extends boolean = true> {
-  title?: T;
-  titleUrl?: T;
-  openInNewTab?: T;
+export interface ColumnLayoutBlockSelect<T extends boolean = true> {
+  columnsCount?: T;
   sideMargin?: T;
-  bulkImages?: T;
-  images?:
+  column1Blocks?:
     | T
     | {
-        media?: T;
-        id?: T;
+        content?: T | ContentBlockSelect<T>;
+        mediaBlock?: T | MediaBlockSelect<T>;
+        gallery?: T | GalleryBlockSelect<T>;
+        imageLinkGallery?: T | ImageLinkGalleryBlockSelect<T>;
+        imageTextSlideshow?: T | ImageTextSlideshowBlockSelect<T>;
+        htmlEmbed?: T | HtmlEmbedBlockSelect<T>;
+        cta?: T | CallToActionBlockSelect<T>;
+        archive?: T | ArchiveBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
       };
-  content?: T;
+  column2Blocks?:
+    | T
+    | {
+        content?: T | ContentBlockSelect<T>;
+        mediaBlock?: T | MediaBlockSelect<T>;
+        gallery?: T | GalleryBlockSelect<T>;
+        imageLinkGallery?: T | ImageLinkGalleryBlockSelect<T>;
+        imageTextSlideshow?: T | ImageTextSlideshowBlockSelect<T>;
+        htmlEmbed?: T | HtmlEmbedBlockSelect<T>;
+        cta?: T | CallToActionBlockSelect<T>;
+        archive?: T | ArchiveBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
+      };
+  column3Blocks?:
+    | T
+    | {
+        content?: T | ContentBlockSelect<T>;
+        mediaBlock?: T | MediaBlockSelect<T>;
+        gallery?: T | GalleryBlockSelect<T>;
+        imageLinkGallery?: T | ImageLinkGalleryBlockSelect<T>;
+        imageTextSlideshow?: T | ImageTextSlideshowBlockSelect<T>;
+        htmlEmbed?: T | HtmlEmbedBlockSelect<T>;
+        cta?: T | CallToActionBlockSelect<T>;
+        archive?: T | ArchiveBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
+      };
+  column4Blocks?:
+    | T
+    | {
+        content?: T | ContentBlockSelect<T>;
+        mediaBlock?: T | MediaBlockSelect<T>;
+        gallery?: T | GalleryBlockSelect<T>;
+        imageLinkGallery?: T | ImageLinkGalleryBlockSelect<T>;
+        imageTextSlideshow?: T | ImageTextSlideshowBlockSelect<T>;
+        htmlEmbed?: T | HtmlEmbedBlockSelect<T>;
+        cta?: T | CallToActionBlockSelect<T>;
+        archive?: T | ArchiveBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
+      };
+  column5Blocks?:
+    | T
+    | {
+        content?: T | ContentBlockSelect<T>;
+        mediaBlock?: T | MediaBlockSelect<T>;
+        gallery?: T | GalleryBlockSelect<T>;
+        imageLinkGallery?: T | ImageLinkGalleryBlockSelect<T>;
+        imageTextSlideshow?: T | ImageTextSlideshowBlockSelect<T>;
+        htmlEmbed?: T | HtmlEmbedBlockSelect<T>;
+        cta?: T | CallToActionBlockSelect<T>;
+        archive?: T | ArchiveBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
+      };
+  column6Blocks?:
+    | T
+    | {
+        content?: T | ContentBlockSelect<T>;
+        mediaBlock?: T | MediaBlockSelect<T>;
+        gallery?: T | GalleryBlockSelect<T>;
+        imageLinkGallery?: T | ImageLinkGalleryBlockSelect<T>;
+        imageTextSlideshow?: T | ImageTextSlideshowBlockSelect<T>;
+        htmlEmbed?: T | HtmlEmbedBlockSelect<T>;
+        cta?: T | CallToActionBlockSelect<T>;
+        archive?: T | ArchiveBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
+      };
   id?: T;
   blockName?: T;
 }

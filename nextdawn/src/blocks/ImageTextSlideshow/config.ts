@@ -21,13 +21,24 @@ export const ImageTextSlideshow: Block = {
       label: 'Title custom URL',
       required: true,
       admin: {
-        description: 'Clicking the title will open this URL.',
+        description: 'Clicking the title or slideshow images in link mode will open this URL.',
       },
+    },
+    {
+      name: 'imageClickAction',
+      type: 'select',
+      label: 'Image click action',
+      defaultValue: 'link',
+      required: true,
+      options: [
+        { label: 'Open link', value: 'link' },
+        { label: 'Open image lightbox', value: 'lightbox' },
+      ],
     },
     {
       name: 'openInNewTab',
       type: 'checkbox',
-      label: 'Open title link in a new tab',
+      label: 'Open links in a new tab',
       defaultValue: false,
     },
     {
@@ -44,6 +55,39 @@ export const ImageTextSlideshow: Block = {
         { label: 'xLarge', value: 'xlarge' },
         { label: 'x2Large', value: 'x2large' },
         { label: 'x3Large', value: 'x3large' },
+      ],
+    },
+    {
+      name: 'orientation',
+      type: 'select',
+      label: 'Orientation',
+      defaultValue: 'slideshowLeft',
+      options: [
+        { label: 'Slideshow left, text right', value: 'slideshowLeft' },
+        { label: 'Text left, slideshow right', value: 'textLeft' },
+      ],
+    },
+    {
+      name: 'titlePosition',
+      type: 'select',
+      label: 'Title position',
+      defaultValue: 'slideshow',
+      options: [
+        { label: 'Above slideshow', value: 'slideshow' },
+        { label: 'Above text', value: 'text' },
+      ],
+      admin: {
+        condition: (_data, siblingData) => Boolean(siblingData?.content),
+      },
+    },
+    {
+      name: 'titleAlignment',
+      type: 'select',
+      label: 'Title alignment',
+      defaultValue: 'left',
+      options: [
+        { label: 'Left', value: 'left' },
+        { label: 'Right', value: 'right' },
       ],
     },
     {
@@ -85,7 +129,7 @@ export const ImageTextSlideshow: Block = {
       name: 'content',
       type: 'richText',
       label: 'Text',
-      required: true,
+      required: false,
       editor: defaultLexical,
     },
   ],

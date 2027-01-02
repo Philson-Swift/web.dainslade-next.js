@@ -1,13 +1,18 @@
 import { cn } from '@/utilities/ui'
 import React from 'react'
 import RichText from '@/components/RichText'
+import { Media } from '@/components/Media'
 
 import type { ContentBlock as ContentBlockProps } from '@/payload-types'
 
 import { CMSLink } from '../../components/Link'
 
-export const ContentBlock: React.FC<ContentBlockProps> = (props) => {
-  const { columns } = props
+type Props = ContentBlockProps & {
+  insideRow?: boolean
+}
+
+export const ContentBlock: React.FC<Props> = (props) => {
+  const { columns, insideRow } = props
 
   const colsSpanClasses = {
     full: '12',
@@ -17,12 +22,12 @@ export const ContentBlock: React.FC<ContentBlockProps> = (props) => {
   }
 
   return (
-    <div className="container my-16">
+    <div className={cn(insideRow ? 'w-full min-w-0' : 'container my-16')}>
       <div className="grid grid-cols-4 lg:grid-cols-12 gap-y-8 gap-x-16">
         {columns &&
           columns.length > 0 &&
           columns.map((col, index) => {
-            const { enableLink, link, richText, size } = col
+            const { contentType, enableLink, image, link, richText, size } = col
 
             return (
               <div
@@ -31,7 +36,11 @@ export const ContentBlock: React.FC<ContentBlockProps> = (props) => {
                 })}
                 key={index}
               >
-                {richText && <RichText data={richText} enableGutter={false} />}
+                {contentType === 'image'
+                  ? image && (
+                      <Media resource={image} imgClassName="h-auto w-full rounded-[0.8rem]" />
+                    )
+                  : richText && <RichText data={richText} enableGutter={false} />}
 
                 {enableLink && <CMSLink {...link} />}
               </div>

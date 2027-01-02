@@ -6,6 +6,8 @@ import { Content } from '../Content/config'
 import { FormBlock } from '../Form/config'
 import { Gallery } from '../GalleryBlock/config'
 import { ImageLinkGallery } from '../ImageLinkGallery/config'
+import { ImageTextSlideshow } from '../ImageTextSlideshow/config'
+import { HtmlEmbed } from '../HtmlEmbed/config'
 import { MediaBlock } from '../MediaBlock/config'
 
 export const Row: Block = {
@@ -40,14 +42,25 @@ export const Row: Block = {
       maxRows: 6,
       required: true,
       admin: {
-        description: 'Add or remove columns. Each column shares the available row width equally.',
+        description:
+          'Add one column for each item you want side by side. Items in the same column stack vertically; columns stack on small screens.',
       },
       fields: [
         {
           name: 'blocks',
           type: 'blocks',
           label: 'Column content',
-          blocks: [Content, MediaBlock, Gallery, ImageLinkGallery, CallToAction, Archive, FormBlock],
+          blocks: [
+            Content,
+            MediaBlock,
+            Gallery,
+            ImageLinkGallery,
+            ImageTextSlideshow,
+            HtmlEmbed,
+            CallToAction,
+            Archive,
+            FormBlock,
+          ],
         },
       ],
     },

@@ -23,6 +23,19 @@
     margin-top: base(0.25);
   }
 
+  &__import-item {
+    margin-top: base(0.5);
+  }
+
+  &__import-item > input[type='file'] {
+    display: block;
+    margin: base(0.25) 0 0 base(1.5);
+  }
+
+  &__results {
+    margin-bottom: base(0.75);
+  }
+
   & button {
     cursor: pointer;
     min-height: 40px;

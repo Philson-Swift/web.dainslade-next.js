@@ -9,6 +9,22 @@ import {
 
 import { link } from '@/fields/link'
 
+const imageField: Field[] = [
+  {
+    name: 'image',
+    type: 'upload',
+    relationTo: 'media',
+    filterOptions: {
+      mimeType: {
+        contains: 'image',
+      },
+    },
+    admin: {
+      condition: (_data, siblingData) => siblingData?.contentType === 'image',
+    },
+  },
+]
+
 const columnFields: Field[] = [
   {
     name: 'size',
@@ -34,6 +50,21 @@ const columnFields: Field[] = [
     ],
   },
   {
+    name: 'contentType',
+    type: 'select',
+    defaultValue: 'text',
+    options: [
+      {
+        label: 'Text',
+        value: 'text',
+      },
+      {
+        label: 'Image',
+        value: 'image',
+      },
+    ],
+  },
+  {
     name: 'richText',
     type: 'richText',
     editor: lexicalEditor({
@@ -47,7 +78,11 @@ const columnFields: Field[] = [
       },
     }),
     label: false,
+    admin: {
+      condition: (_data, siblingData) => siblingData?.contentType !== 'image',
+    },
   },
+  ...imageField,
   {
     name: 'enableLink',
     type: 'checkbox',

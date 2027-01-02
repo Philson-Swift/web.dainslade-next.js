@@ -15,6 +15,7 @@ import { Footer } from './Footer/config'
 import { Header } from './Header/config'
 import { plugins } from './plugins'
 import { mongoExportEndpoint } from './endpoints/mongoExport'
+import { dataImportCollectionsEndpoint, dataImportEndpoint } from './endpoints/dataImport'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
 
@@ -34,9 +35,7 @@ const r2AccessKeyId = getRequiredEnv('R2_ACCESS_KEY_ID')
 const r2SecretAccessKey = getRequiredEnv('R2_SECRET_ACCESS_KEY')
 const r2Endpoint = getRequiredEnv('R2_ENDPOINT')
 
-
 export default buildConfig({
-  
   admin: {
     components: {
       // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
@@ -76,10 +75,12 @@ export default buildConfig({
   // This config helps us configure global or default features that the other editors can inherit
   editor: defaultLexical,
   db: mongooseAdapter({
+    // Imports preserve document IDs so relationships remain valid.
+    allowIDOnCreate: true,
     url: process.env.DATABASE_URL || '',
   }),
   collections: [Pages, Posts, Media, Categories, Users],
-  endpoints: [mongoExportEndpoint],
+  endpoints: [mongoExportEndpoint, dataImportCollectionsEndpoint, dataImportEndpoint],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer],
   plugins: [
